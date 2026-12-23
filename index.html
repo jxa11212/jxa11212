@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>阴阳剪 · 折页 —— 对折盲剪，展开见阴阳</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="title">
+  <div class="t-wrap">
+    <div class="t-mark">剪</div>
+    <h2>阴 阳 剪</h2>
+    <i>折 页 · 岁 时 剪 花 样</i>
+    <div class="t-intro">
+      <p><b>题材</b>中国传统剪纸（团花、双喜、回纹、八瓣），围绕红纸铺接单、折页、盲剪与交付展开。</p>
+      <p><b>玩法</b>挑一单生意 → 选折法（对折 / 折两次 / 折三次）→ 在折好的纸上剪出镂空 → 展开看阴阳是否相连 → 交付领铜钱，经营你的岁时红纸铺。</p>
+    </div>
+    <ul class="t-menu">
+      <li><button data-t="continue">继 续 <b id="tDay">第 1 天</b></button></li>
+      <li><button data-t="new">新 游 戏</button></li>
+      <li><button data-t="load">读 取 存 档</button></li>
+      <li id="tEndLi" style="display:none"><button data-t="ending">结局回顾</button></li>
+      <li><button data-t="demo">快 速 演 示 <b style="font-weight:400;opacity:.72">3 分钟</b></button></li>
+      <li><button data-t="free">自 由 创 作</button></li>
+      <li><button data-t="settings">设 置</button></li>
+    </ul>
+    <div class="t-foot">离线单机 · 进度自动写进三个存档格子 · 双击 index.html 就能玩</div>
+  </div>
+</div>
+
+<div id="slots"><div class="panel">
+  <div class="hd"><b>存 档</b><span id="slotMode">选一个格子</span><button id="slotClose" class="ghost">关闭</button></div>
+  <div class="slotlist" id="slotList"></div>
+  <div class="foot">新开游戏会占用所选格子；载入会读取该格子的进度。</div>
+</div></div>
+
+<div id="intro"><div class="i-wrap">
+  <p class="l1">腊月廿三，灶王爷上天。</p>
+  <p class="l2">红纸铺的灯，亮了整条街。</p>
+  <p class="l3">今年的年货，还差一叠窗花。</p>
+  <div class="i-skip">点一下 · 开 门 迎 客</div>
+</div></div>
+
+<nav id="tabs">
+  <button id="tab-shop" class="on">铺 子</button>
+  <button id="tab-bench">工作台</button>
+</nav>
+
+<section id="shop">
+  <div class="plaque"><b>红 纸 铺</b><i>岁 时 剪 花 样</i></div>
+  <div class="coins"><span class="c"></span><span id="coinNum">0</span></div>
+  <div class="counter">
+    <h3>今 日 的 客 人</h3>
+    <div class="queue" id="queue"></div>
+  </div>
+  <div class="shelf">
+    <h3>已 交 的 活</h3>
+    <div class="slots" id="shelf"></div>
+  </div>
+  <div class="ach" id="ach"></div>
+  <div class="shopbtns">
+    <button id="codexBtn" class="ghost">图 鉴</button>
+    <button id="achBtn" class="ghost">成 就</button>
+    <button id="decoBtn" class="ghost">装 饰</button>
+    <button id="freeBtn" class="ghost">自由创作</button>
+    <button id="closeBtn" class="ghost">打 烊</button>
+  </div>
+  <div class="hud"><span>第 <b id="dayNum">1</b> 天</span><i></i><span>口碑 <b id="repNum">10</b></span></div>
+  <div class="season">腊月 · 备年货</div>
+</section>
+
+<div id="orderCard">
+  <div class="t" id="ocTitle"></div>
+  <div class="d" id="ocDesc"></div>
+  <div class="n" id="ocNote"></div>
+  <div class="sample" id="ocSampleWrap">
+    <canvas id="ocSample" width="108" height="108"></canvas>
+    <div class="cap">样子 · 照这个剪</div>
+  </div>
+  <div class="row">
+    <button id="ocDeliver" disabled>交 付</button>
+    <button id="ocBack" class="ghost">回铺子</button>
+  </div>
+</div>
+
+<div id="panel">
+  <div class="panel">
+    <div class="hd">
+      <b id="pTitle">成就</b><span id="pSub"></span>
+      <button id="pTabAch" class="ghost">成就</button>
+      <button id="pTabDeco" class="ghost">装饰</button>
+      <button id="pClose" class="ghost">关闭</button>
+    </div>
+    <div class="cards" id="pBody"></div>
+    <div class="foot">成就里的“说法”与图鉴同源，皆取民间剪纸通识。</div>
+  </div>
+</div>
+
+<div id="coach">
+  <span id="coachText"></span>
+  <button id="coachSkip" class="ghost">跳过教程</button>
+</div>
+
+<div id="codex">
+  <div class="panel">
+    <div class="hd"><b>花样图鉴</b><span>剪成一单，点亮一款</span><button id="codexClose" class="ghost">关闭 · Esc</button></div>
+    <div class="cards" id="codexCards"></div>
+    <div class="foot">出处：民间剪纸通识（非遗剪纸技艺）· 图样为游戏内程序生成，非文物原件。</div>
+  </div>
+</div>
+<div id="settings">
+  <div class="panel">
+    <div class="hd"><b>设 置</b><span>声音与偏好</span><button id="setClose" class="ghost">关闭 · Esc</button></div>
+    <div class="setrow">
+      <span class="lab">音量</span>
+      <input id="volRange" type="range" min="0" max="100" step="5" value="80">
+      <b id="volVal">80%</b>
+      <button id="volMute" class="ghost">静音</button>
+    </div>
+    <div class="setrow">
+      <span class="lab">教程</span>
+      <button id="tutReset" class="ghost">重看教程提示</button>
+    </div>
+    <div class="setrow">
+      <span class="lab">存档</span>
+      <span style="flex:1;font:12.5px/1.5 system-ui;color:#a99f8d">进度会自动写进当前格子</span>
+      <button id="toTitle" class="ghost">回到主菜单</button>
+    </div>
+    <div class="foot">音量会自动记住；静音后剪刀声、铜钱声、打烊钟都不响。</div>
+  </div>
+</div>
+
+<div id="freeMenu">
+  <div class="panel">
+    <div class="hd"><b>自 由 创 作</b><span>挑纸、挑折法，随便剪</span><button id="freeClose" class="ghost">关闭 · Esc</button></div>
+    <div class="setrow"><span class="lab">纸</span>
+      <div class="seg" id="freePaper">
+        <button data-paper="red" class="on">红纸</button><button data-paper="white">宣纸</button><button data-paper="gold">金箔</button>
+      </div>
+    </div>
+    <div class="setrow"><span class="lab">折</span>
+      <div class="seg" id="freeFold">
+        <button data-fold="1" class="on">对折</button><button data-fold="2">折两次</button><button data-fold="3">折三次</button>
+      </div>
+    </div>
+    <div class="setrow"><span class="lab">题</span>
+      <div class="seg" id="freeTopic">
+        <button data-topic="0" class="on">自由</button><button data-topic="1">团花</button><button data-topic="2">双喜</button><button data-topic="3">回纹</button><button data-topic="4">八瓣</button>
+      </div>
+    </div>
+    <div class="foot" style="text-align:right"><button id="freeGo">进 工 作 台</button></div>
+    <div class="foot">自由创作不计铜钱、不计口碑，剪坏了随时「清空」重来。</div>
+  </div>
+</div>
+
+<button id="setBtn" title="设置 · 音量与偏好" aria-label="设置">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
+    <circle cx="12" cy="12" r="3.2"/>
+    <path d="M12 2.6v3M12 18.4v3M21.4 12h-3M5.6 12h-3M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1M18.6 18.6l-2.1-2.1M7.5 7.5L5.4 5.4"/>
+  </svg>
+</button>
+
+<div id="ending">
+  <div class="e-wrap">
+    <div class="e-eyebrow">岁 时 红 纸 铺 · 终 章</div>
+    <h2>除夜 · 灯亮了</h2>
+    <div class="e-sub" id="eSub"></div>
+    <div class="e-story" id="eStory"></div>
+    <div class="e-stats" id="eStats"></div>
+    <div class="e-cols">
+      <div class="e-panel"><h3>门 面</h3><div class="e-deco" id="eDeco"></div></div>
+      <div class="e-panel e-panel-wide"><h3>窗 花</h3><div class="e-wall" id="eWall"></div></div>
+    </div>
+    <div class="e-actions">
+      <button id="eCont">继续经营</button>
+      <button id="eTitle" class="ghost">回主菜单</button>
+      <button id="eNew" class="ghost">新开一铺</button>
+    </div>
+    <div class="e-foot">爆竹声中一岁除，春风送暖入屠苏。 —— 王安石《元日》</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+
+<header>
+  <h1>阴阳剪 · 折页</h1>
+  <p id="instruction">纸已对折。按住拖拽盲剪 —— 剪掉的地方，展开后会变成对称的空洞。</p>
+</header>
+
+<div id="fit">
+  <div class="stage" id="stage">
+    <div class="paper-wrapper" id="wrapper">
+      <div class="half" id="left">
+        <div class="grid" id="gridL"></div>
+        <div class="fold-cover tr"></div><div class="fold-cover bl"></div><div class="fold-cover br"></div>
+      </div>
+      <div class="half" id="right"><div class="grid" id="gridR"></div></div>
+    </div>
+    <div id="crease"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="group">
+    <span class="tag">剪刀</span>
+    <div class="group" title="折法：对折成两张，或对角折两次成一张四方连续">
+      <span class="lab">折</span>
+      <div class="zoom">
+    <button id="zoomOut" class="ghost" title="缩小">−</button>
+    <span id="zoomVal">100%</span>
+    <button id="zoomIn" class="ghost" title="放大">+</button>
+  </div>
+
+  <div class="seg" id="fold-seg">
+        <button data-fold="1" class="on">对折</button>
+        <button data-fold="2">折两次</button>
+        <button data-fold="3">折三次</button>
+      </div>
+    </div>
+
+    <div class="group" id="levelGroup" style="display:none" title="关卡">
+      <span class="lab">关</span>
+      <div class="seg" id="level-seg">
+        <button data-level="-1" class="on">自由</button>
+        <button data-level="0">1</button>
+        <button data-level="1">2</button>
+        <button data-level="2">3</button>
+        <button data-level="3">4</button>
+      </div>
+    </div>
+
+    <div class="group" title="题目：展开后看剪得像不像（按 T 切换）">
+      <span class="lab">题</span>
+      <div class="seg" id="topic-seg">
+        <button data-topic="0" class="on">自由</button>
+        <button data-topic="1">团花</button>
+        <button data-topic="2">双喜</button>
+        <button data-topic="3">回纹</button>
+        <button data-topic="4">八瓣</button>
+      </div>
+    </div>
+
+    <div class="seg" id="brush-seg">
+      <button data-brush="1">细</button>
+      <button data-brush="2" class="on">中</button>
+      <button data-brush="3">粗</button>
+    </div>
+  </div>
+  <div class="group">
+    <button id="btn-ghost" title="按住 Shift 可临时预览">对称预览</button>
+    <button id="btn-undo" disabled>撤销</button>
+    <button id="btn-clear">清空</button>
+    <button id="btn-export" title="把展开后的窗花存成 PNG（透明底）">存图</button>
+  </div>
+  <div class="group">
+    <button id="btn-unfold">展开纸面</button>
+  </div>
+</div>
+
+<div id="status"></div>
+<div id="hint">
+  <kbd>拖拽</kbd> 剪 · <kbd>Shift</kbd> 预览对称 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销 · <kbd>C</kbd> 清空 · <kbd>R</kbd> 重来
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
